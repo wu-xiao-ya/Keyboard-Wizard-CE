@@ -40,7 +40,6 @@ public abstract class FreeFormListWidget<E extends FreeFormListWidget<E>.Entry> 
 
     @Override
     protected void renderList(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Parent rendering paints its vanilla background before dispatching this hook.
         this.renderBackground(ctx);
         ctx.enableScissor(this.left, this.top, this.right, this.bottom);
 

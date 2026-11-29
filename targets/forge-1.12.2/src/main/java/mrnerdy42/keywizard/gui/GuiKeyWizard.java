@@ -159,8 +159,6 @@ public class GuiKeyWizard extends GuiScreen {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		this.drawDefaultBackground();
-
         screenLayout.drawBackground(Gui::drawRect);
         Rect search = screenLayout.searchBar();
         drawRect(search.x(), search.y(), search.right(), search.bottom(), PixelKeyboardStyle.BORDER);

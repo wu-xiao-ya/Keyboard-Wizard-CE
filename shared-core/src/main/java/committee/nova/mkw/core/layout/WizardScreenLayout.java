@@ -138,6 +138,7 @@ public final class WizardScreenLayout {
 
     public void drawBackground(PixelKeyboardStyle.RectangleRenderer draw) {
         if (style == InterfaceStyle.CLASSIC) {
+            draw.fill(0, 0, width, height, PixelKeyboardStyle.INK);
             int split = category.x() - 4;
             PixelKeyboardStyle.drawPanel(draw, 4, 4, split - 8, height - 8);
             PixelKeyboardStyle.drawPanel(draw, split, 4, width - split - 4, height - 8);

@@ -231,9 +231,12 @@ public class KeyWizardScreen extends GameOptionsScreen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        this.renderBackground(ctx, mouseX, mouseY, delta);
+    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
         this.layout.drawBackground(ctx::fill);
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         PixelWidgets.drawSearch(ctx, this.searchBar);
         super.render(ctx, mouseX, mouseY, delta);
         if (this.helpButton != null && this.helpButton.isMouseOver(mouseX, mouseY)) {

@@ -226,10 +226,13 @@ public class KeyWizardScreen extends GameOptionsScreen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        this.renderBackground(ctx);
         this.layout.drawBackground(ctx::fill);
         PixelWidgets.drawSearch(ctx, this.searchBar);
-        super.render(ctx, mouseX, mouseY, delta);
+        for (Element child : this.children()) {
+            if (child instanceof net.minecraft.client.gui.Drawable drawable) {
+                drawable.render(ctx, mouseX, mouseY, delta);
+            }
+        }
         if (this.helpButton != null && this.helpButton.isMouseOver(mouseX, mouseY)) {
             ctx.drawTooltip(this.textRenderer, HELP_TOOLTIP, mouseX, mouseY);
         }

@@ -60,6 +60,24 @@ class WizardScreenLayoutTest {
     }
 
     @Test
+    void bothBackgroundsCoverTheWholeViewportWithOpaquePixels() {
+        for (InterfaceStyle style : InterfaceStyle.values()) {
+            int width = 395;
+            int height = 275;
+            int[] pixels = new int[width * height];
+            WizardScreenLayout layout = WizardScreenLayout.calculate(style, width, height, 90, 80, 54, 86, false);
+            layout.drawBackground((left, top, right, bottom, color) -> {
+                for (int y = top; y < bottom; y++) {
+                    Arrays.fill(pixels, y * width + left, y * width + right, color);
+                }
+            });
+            for (int pixel : pixels) {
+                assertEquals(255, pixel >>> 24, style.name());
+            }
+        }
+    }
+
+    @Test
     void theTwoStylesHaveDistinctHeadersAndAStationarySwitch() {
         for (int width : new int[]{320, 400, 600, 1000}) {
             WizardScreenLayout classic = WizardScreenLayout.calculate(InterfaceStyle.CLASSIC, width, 300, 126, 88, 48, 80, false);

@@ -18,8 +18,6 @@ public abstract class FreeFormListWidget<E extends FreeFormListWidget<E>.Entry> 
     private static final int SCROLLBAR_RIGHT_PADDING = 4;
     private static final int CONTENT_SCROLLBAR_GAP = 4;
 
-    public boolean visible = true;
-
     public FreeFormListWidget(MinecraftClient client, int top, int left, int width, int height, int itemHeight) {
         super(client, width, height, top, itemHeight);
         this.setX(left);

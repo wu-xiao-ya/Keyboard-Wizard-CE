@@ -23,6 +23,8 @@ public abstract class FreeFormListWidget<E extends FreeFormListWidget<E>.Entry> 
 
     public FreeFormListWidget(MinecraftClient client, int top, int left, int width, int height, int itemHeight) {
         super(client, width, height, top, itemHeight);
+        this.setX(left);
+        this.setRenderBackground(false);
         this.panelLeft = left;
         this.panelTop = top;
         this.panelBottom = top + height;
@@ -58,7 +60,6 @@ public abstract class FreeFormListWidget<E extends FreeFormListWidget<E>.Entry> 
 
     @Override
     protected void renderList(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Parent rendering paints its vanilla background before dispatching this hook.
         this.renderPanelBackground(ctx);
         ctx.enableScissor(this.panelLeft, this.panelTop, this.panelLeft + this.width, this.panelBottom);
 

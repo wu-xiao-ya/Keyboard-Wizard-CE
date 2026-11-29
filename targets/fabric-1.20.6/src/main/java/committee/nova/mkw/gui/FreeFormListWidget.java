@@ -46,14 +46,18 @@ public abstract class FreeFormListWidget<E extends FreeFormListWidget<E>.Entry> 
         return this.getX() + this.width - SCROLLBAR_WIDTH - SCROLLBAR_RIGHT_PADDING;
     }
 
-    protected void renderPanelBackground(DrawContext ctx) {
+    @Override
+    protected void drawMenuListBackground(DrawContext ctx) {
         ctx.fill(this.getX(), this.getY(), this.getX() + this.width, this.getListBottom(), PixelKeyboardStyle.LIST_SURFACE);
     }
 
     @Override
+    protected void drawHeaderAndFooterSeparators(DrawContext ctx) {
+        // The wizard draws the panel frame.
+    }
+
+    @Override
     protected void renderList(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Parent rendering paints its vanilla background before dispatching this hook.
-        this.renderPanelBackground(ctx);
         ctx.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getListBottom());
 
         for (int i = 0; i < this.getEntryCount(); ++i) {
