@@ -126,6 +126,16 @@ public class KeyBindingListWidget extends FreeFormListWidget<KeyBindingListWidge
         KeyBinding selected = getSelectedKeyMapping();
         this.currentFilterText = "\u0000";
         updateList();
+        selectBinding(selected);
+    }
+
+    void restoreFrom(KeyBindingListWidget previous) {
+        updateList();
+        selectBinding(previous.getSelectedKeyMapping());
+        this.setScrollAmount(previous.getScrollAmount());
+    }
+
+    private void selectBinding(KeyBinding selected) {
         if (selected != null) {
             for (FreeFormListWidget<KeyBindingListWidget.BindingEntry>.Entry rawEntry : this.children()) {
                 if (rawEntry instanceof BindingEntry entry && entry.keyBinding == selected) {

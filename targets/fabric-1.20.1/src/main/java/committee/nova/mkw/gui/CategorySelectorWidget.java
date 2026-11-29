@@ -1,8 +1,7 @@
 package committee.nova.mkw.gui;
 
 import committee.nova.mkw.bridge.binding.CategoryDisplayResolver;
-import committee.nova.mkw.core.layout.KeyboardScreenLayout;
-import committee.nova.mkw.core.layout.KeyboardScreenLayoutCalculator;
+import committee.nova.mkw.core.layout.WizardScreenLayout;
 import committee.nova.mkw.util.KeyBindingUtil;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -18,12 +17,12 @@ public class CategorySelectorWidget extends PressableWidget implements TickableE
 
     public BindingCategoryListWidget categoryList;
 
-    public CategorySelectorWidget(KeyWizardScreen keyWizardScreen, KeyboardScreenLayout.Rect layoutRect, int screenHeight) {
+    public CategorySelectorWidget(KeyWizardScreen keyWizardScreen, WizardScreenLayout.Rect layoutRect, int screenHeight) {
         super(layoutRect.x(), layoutRect.y(), layoutRect.width(), layoutRect.height(), Text.empty());
         this.keyWizardScreen = keyWizardScreen;
         MinecraftClient client = MinecraftClient.getInstance();
         int listItemHeight = client.textRenderer.fontHeight + 7;
-        int listHeight = KeyboardScreenLayoutCalculator.calculateCategoryListHeight(
+        int listHeight = WizardScreenLayout.calculateCategoryListHeight(
                 KeyBindingUtil.getCategoriesWithDynamics().size(),
                 listItemHeight,
                 screenHeight,
@@ -64,6 +63,16 @@ public class CategorySelectorWidget extends PressableWidget implements TickableE
     public void tick() {
         this.setMessage(CategoryDisplayResolver.resolve(this.getSelectedCategory()));
         this.categoryList.visible = this.extended;
+    }
+
+    void selectCategory(String category) {
+        for (var entry : this.categoryList.children()) {
+            if (entry instanceof BindingCategoryListWidget.CategoryEntry candidate && candidate.category.equals(category)) {
+                this.categoryList.setSelected(candidate);
+                this.tick();
+                return;
+            }
+        }
     }
 
     public String getSelectedCategory() {

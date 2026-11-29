@@ -1,4 +1,6 @@
 {
+  "gui.keyboard_wizard_ce.style.classic": "Layout · Classic",
+  "gui.keyboard_wizard_ce.style.adaptive": "Layout · Adaptive",
   "gui.keyboard_wizard_ce.keycap.left_shift": "L Shift",
   "gui.keyboard_wizard_ce.keycap.right_shift": "R Shift",
   "gui.keyboard_wizard_ce.keycap.left_control": "L Ctrl",

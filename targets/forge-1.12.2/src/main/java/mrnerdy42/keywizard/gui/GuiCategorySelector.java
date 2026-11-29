@@ -28,6 +28,10 @@ public class GuiCategorySelector extends GuiButton {
         }
         displayString = I18n.format(getSelctedCategory());
     }
+    void restoreFrom(GuiCategorySelector previous) {
+        this.extended = previous.extended;
+        this.firstRow = Math.max(0, Math.min(previous.firstRow, categories.size() - rows()));
+    }
     private int rows() {
         return Math.max(1, Math.min(categories.size(), (parent.height - y - height - 10) / rowHeight));
     }

@@ -64,6 +64,9 @@ public class CategorySelectorWidget extends Button implements TickableElement {
                 getHeight(),
                 0,
                 isMouseOver(mouseX, mouseY));
+    }
+
+    void renderDropdown(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.categoryList.render(matrixStack, mouseX, mouseY, partialTicks);
     }
 
@@ -71,6 +74,19 @@ public class CategorySelectorWidget extends Button implements TickableElement {
     public void tick() {
         this.setMessage(new TranslationTextComponent(this.getSelectedCategory()));
         this.categoryList.visible = this.extended;
+    }
+
+    void restoreFrom(CategorySelectorWidget previous) {
+        String selected = previous.getSelectedCategory();
+        for (FreeFormListWidget<BindingCategoryListWidget.CategoryEntry>.Entry entry : categoryList.children()) {
+            if (((BindingCategoryListWidget.CategoryEntry) entry).category.equals(selected)) {
+                categoryList.setSelected(entry);
+                break;
+            }
+        }
+        categoryList.setScrollAmount(previous.categoryList.getScrollAmount());
+        extended = previous.extended;
+        tick();
     }
 
     public String getSelectedCategory() {

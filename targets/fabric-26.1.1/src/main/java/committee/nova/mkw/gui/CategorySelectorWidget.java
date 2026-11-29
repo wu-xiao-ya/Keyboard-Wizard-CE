@@ -2,6 +2,7 @@ package committee.nova.mkw.gui;
 
 import committee.nova.mkw.core.gui.PixelKeyboardStyle;
 import committee.nova.mkw.core.gui.PixelKeyboardStyle.KeyState;
+import committee.nova.mkw.core.layout.WizardScreenLayout;
 import committee.nova.mkw.util.KeyBindingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,11 +26,9 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
         this.keyWizardScreen = keyWizardScreen;
         Minecraft minecraft = Minecraft.getInstance();
         int listItemHeight = minecraft.font.lineHeight + 7;
-        int listHeight = KeyBindingUtil.getCategoriesWithDynamics().size() * listItemHeight + 10;
-        int listBottom = this.getY() + this.height + listHeight;
-        if (listBottom > this.keyWizardScreen.height) {
-            listHeight = this.keyWizardScreen.height - this.getY() - this.height - 10;
-        }
+        int listHeight = WizardScreenLayout.calculateCategoryListHeight(
+                KeyBindingUtil.getCategoriesWithDynamics().size(), listItemHeight,
+                this.keyWizardScreen.height, this.getY() + this.height);
         this.categoryList = new BindingCategoryListWidget(minecraft, this.getY() + this.height, this.getX(), this.width, listHeight, listItemHeight);
         this.categoryList.visible = this.extended;
         this.tick();

@@ -54,6 +54,18 @@ public class KeyBindingListWidget extends FreeFormListWidget<KeyBindingListWidge
         updateList();
     }
 
+    void restoreFrom(KeyBindingListWidget previous) {
+        updateList();
+        KeyBinding selected = previous.getSelectedKeyMapping();
+        for (FreeFormListWidget<BindingEntry>.Entry entry : children()) {
+            if (((BindingEntry) entry).keyBinding == selected) {
+                setSelected(entry);
+                break;
+            }
+        }
+        setScrollAmount(previous.getScrollAmount());
+    }
+
     private void updateList() {
         boolean filterUpdate = !this.currentFilterText.equals(this.keyWizardScreen.getFilterText());
         boolean categoryUpdate =

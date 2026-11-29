@@ -154,6 +154,18 @@ public class GuiBindingList extends GuiScrollingList {
 		}
 	}
 
+    void restoreFrom(GuiBindingList previous) {
+        updateList();
+        for (int i = 0; i < bindings.length; i++) {
+            if (bindings[i] == previous.selectedKeybind) {
+                selectKeybind(i);
+                break;
+            }
+        }
+        scrollDistance = previous.scrollDistance;
+        applyScrollLimits();
+    }
+
 	protected void updateList(){
 		if ( !this.searchText.equals(this.parent.getSearchText()) || !this.selectedCategory.equals(this.parent.getSelectedCategory()) ) {
 			this.searchText = this.parent.getSearchText();

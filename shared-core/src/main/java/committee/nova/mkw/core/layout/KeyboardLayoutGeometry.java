@@ -14,17 +14,17 @@ public final class KeyboardLayoutGeometry {
     private static final float AUXILIARY_CLUSTER_GAP_UNITS = 4.0F;
 
     public static List<KeyPlacement> standard(float width, float height) {
-        return standardWithKeyHeight(width, height / 6.0F - KEY_SPACING);
+        float spacing = Math.min(KEY_SPACING, Math.min(width / 30.0F, height / 12.0F));
+        return standardWithKeyHeight(width, height / 6.0F - spacing, spacing);
     }
 
     public static List<KeyPlacement> legacyStandard(float width, float height) {
-        return standardWithKeyHeight(width, height / 15.0F);
+        return standardWithKeyHeight(width, height / 15.0F, KEY_SPACING);
     }
 
-    private static List<KeyPlacement> standardWithKeyHeight(float width, float keyHeight) {
+    private static List<KeyPlacement> standardWithKeyHeight(float width, float keyHeight, float keySpacing) {
         ArrayList<KeyPlacement> placements = new ArrayList<>();
         float currentY = 0.0F;
-        float keySpacing = KEY_SPACING;
         float keyWidth = width / 12.0F - keySpacing;
 
         addHorizontalRow(placements, new PhysicalKey[]{KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12}, 0.0F, currentY, keyWidth, keyHeight, keySpacing);
@@ -57,9 +57,9 @@ public final class KeyboardLayoutGeometry {
 
     public static List<KeyPlacement> numpad(float width, float height) {
         ArrayList<KeyPlacement> placements = new ArrayList<>();
-        float keySpacing = KEY_SPACING;
-        float keyWidth = Math.max(34.0F, Math.min((width - keySpacing * 3.0F) / 4.0F, 75.0F));
-        float keyHeight = Math.max(24.0F, (height - keySpacing * 4.0F) / 5.0F);
+        float keySpacing = Math.min(KEY_SPACING, Math.min(width / 6.0F, height / 8.0F));
+        float keyWidth = Math.min((width - keySpacing * 3.0F) / 4.0F, 75.0F);
+        float keyHeight = (height - keySpacing * 4.0F) / 5.0F;
         float layoutWidth = keyWidth * 4.0F + keySpacing * 3.0F;
         float xOffset = Math.max(0.0F, (width - layoutWidth) / 2.0F);
         float currentY = 0.0F;

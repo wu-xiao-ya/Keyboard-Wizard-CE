@@ -64,8 +64,8 @@ final class PixelWidgets {
         int y = field.getY();
         int width = field.getWidth();
         int height = field.getHeight();
-        context.fill(x - 2, y - 2, x + width + 2, y + height + 2, PixelKeyboardStyle.BORDER);
-        context.fill(x - 1, y - 1, x + width + 1, y + height + 1, PixelKeyboardStyle.LIST_SURFACE);
+        context.fill(x - 4, y - 4, x + width + 4, y + height + 4, PixelKeyboardStyle.BORDER);
+        context.fill(x - 2, y - 2, x + width + 2, y + height + 2, PixelKeyboardStyle.LIST_SURFACE);
     }
 
     static Builder pixelBuilder(Text label, ButtonWidget.PressAction action) {

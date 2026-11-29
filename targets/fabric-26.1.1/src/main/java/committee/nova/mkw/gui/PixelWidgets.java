@@ -109,12 +109,12 @@ final class PixelWidgets {
     }
 
     static EditBox searchBox(Font font, int x, int y, int width, Component label) {
-        EditBox box = new EditBox(font, x + 4, y + 4, width - 8, 14, label) {
+        EditBox box = new EditBox(font, x + 4, y + 4, Math.max(1, width - 8), 12, label) {
             @Override
             public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
                 int border = isFocused() ? PixelKeyboardStyle.HOVER_BORDER : PixelKeyboardStyle.BORDER;
-                graphics.fill(getX() - 4, getY() - 4, getRight() + 4, getY() + 14, border);
-                graphics.fill(getX() - 2, getY() - 2, getRight() + 2, getY() + 12, PixelKeyboardStyle.LIST_SELECTED);
+                graphics.fill(getX() - 4, getY() - 4, getRight() + 4, getY() + getHeight() + 4, border);
+                graphics.fill(getX() - 2, getY() - 2, getRight() + 2, getY() + getHeight() + 2, PixelKeyboardStyle.LIST_SELECTED);
                 super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
             }
         };

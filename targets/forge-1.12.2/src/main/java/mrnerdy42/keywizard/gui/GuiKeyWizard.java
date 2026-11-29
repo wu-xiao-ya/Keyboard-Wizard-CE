@@ -4,6 +4,10 @@ import static org.lwjgl.input.Keyboard.*;
 
 import committee.nova.mkw.core.binding.DynamicBindingCategories;
 import committee.nova.mkw.core.gui.PixelKeyboardStyle;
+import committee.nova.mkw.core.layout.InterfaceStyle;
+import committee.nova.mkw.core.layout.WizardScreenLayout;
+import committee.nova.mkw.core.layout.WizardScreenLayout.Rect;
+import net.minecraftforge.fml.common.Loader;
 import static org.lwjgl.input.Mouse.getButtonName;
 
 import java.io.IOException;
@@ -48,8 +52,10 @@ public class GuiKeyWizard extends GuiScreen {
 	private KeyModifier activeModifier = KeyModifier.NONE;
 	private String selectedCategory = "categories.all";
 	private String searchText = "";
-	private int guiWidth;
-	private int guiStartX;
+    private InterfaceStyle style = InterfaceStyle.load(Loader.instance().getConfigDir().toPath());
+    private WizardScreenLayout screenLayout;
+    private GuiButton buttonStyle;
+    private boolean rebuildRequested;
 
 
 	private GuiCategorySelector categoryList;
@@ -79,39 +85,60 @@ public class GuiKeyWizard extends GuiScreen {
 	public void initGui() {
 
         this.buttonList.clear();
-        int bindingListWidth = Math.max(96, Math.min(240, this.width / 3));
-        this.guiStartX = bindingListWidth + 16;
-        this.guiWidth = this.width - this.guiStartX - 8;
-        this.bindingList = new GuiBindingList(this, 10, this.height - 34, bindingListWidth - 4,
-                this.height - 70, fontRenderer.FONT_HEIGHT * 3 + 12);
-        this.searchBar = new GuiTextField(0, this.fontRenderer, 14, 15, bindingListWidth - 12, 14);
+        GuiBindingList previousList = this.bindingList;
+        GuiCategorySelector previousCategory = this.categoryList;
+        if (this.searchBar != null) this.searchText = this.searchBar.getText();
+        if (previousCategory != null) this.selectedCategory = previousCategory.getSelctedCategory();
+        ArrayList<String> categories = DynamicBindingCategories.withLegacyDynamicCategories(KeybindUtils.getCategories());
+        int bindingWidth = 0;
+        for (KeyBinding binding : KeybindUtils.getVisibleBindings()) {
+            bindingWidth = Math.max(bindingWidth, fontRenderer.getStringWidth(I18n.format(binding.getKeyDescription())));
+        }
+        int categoryWidth = 0;
+        for (String category : categories) {
+            categoryWidth = Math.max(categoryWidth, fontRenderer.getStringWidth(I18n.format(category)));
+        }
+        int tabWidth = Math.max(fontRenderer.getStringWidth(I18n.format("gui.layout.main")), Math.max(
+                fontRenderer.getStringWidth(I18n.format("gui.layout.numpad")),
+                fontRenderer.getStringWidth(I18n.format("gui.layout.auxiliary"))));
+        int styleWidth = 0;
+        for (InterfaceStyle choice : InterfaceStyle.values()) {
+            styleWidth = Math.max(styleWidth, fontRenderer.getStringWidth(I18n.format(choice.translationKey())));
+        }
+        screenLayout = WizardScreenLayout.calculate(style, width, height, bindingWidth, categoryWidth,
+                tabWidth, styleWidth, true);
+        Rect list = screenLayout.bindingList();
+        this.bindingList = new GuiBindingList(this, list.x(), list.bottom(), list.width(), list.height(),
+                fontRenderer.FONT_HEIGHT * 3 + 12);
+        Rect search = screenLayout.searchBar();
+        this.searchBar = new GuiTextField(0, this.fontRenderer, search.x() + 4,
+                search.y() + (search.height() - fontRenderer.FONT_HEIGHT) / 2, search.width() - 8, fontRenderer.FONT_HEIGHT);
         this.searchBar.setEnableBackgroundDrawing(false);
         this.searchBar.setTextColor(PixelKeyboardStyle.INK);
         this.searchBar.setText(this.searchText);
         this.searchBar.setFocused(true);
         this.searchBar.setCanLoseFocus(false);
-        ArrayList<String> categories = DynamicBindingCategories.withLegacyDynamicCategories(KeybindUtils.getCategories());
-        this.categoryList = new GuiCategorySelector(this, this.guiStartX, 10, this.guiWidth, categories);
+        Rect category = screenLayout.categorySelector();
+        this.categoryList = new GuiCategorySelector(this, category.x(), category.y(), category.width(), categories);
+        if (previousCategory != null) this.categoryList.restoreFrom(previousCategory);
         this.selectedCategory = this.categoryList.getSelctedCategory();
-        int tabWidth = (this.guiWidth - 4) / 3;
-        this.buttonLayoutMain = PixelWidgets.button(0, guiStartX, 34, tabWidth, 20, I18n.format("gui.layout.main"));
-        this.buttonLayoutNumpad = PixelWidgets.button(0, guiStartX + tabWidth + 2, 34, tabWidth, 20, I18n.format("gui.layout.numpad"));
-        this.buttonLayoutAux = PixelWidgets.button(0, guiStartX + 2 * (tabWidth + 2), 34, tabWidth, 20, I18n.format("gui.layout.auxiliary"));
-        this.keyboard = KeyboardFactory.makeKeyboard(this.pages[this.pageNum], this, guiStartX + 6, 86, guiWidth - 12, Math.max(24, this.height - 148));
-        int actionWidth = (this.guiWidth - 4) / 3;
-        this.buttonReset = PixelWidgets.button(0, guiStartX, height - 30, actionWidth, 20, I18n.format("gui.resetBinding"));
-        this.buttonClear = PixelWidgets.button(0, guiStartX + actionWidth + 2, height - 30, actionWidth, 20, I18n.format("gui.clearBinding"));
-        this.buttonResetAll = PixelWidgets.button(0, guiStartX + 2 * (actionWidth + 2), height - 30, actionWidth, 20, I18n.format("gui.resetAll"));
-        this.buttonHelp = PixelWidgets.button(2, 10, height - 29, 20, 20, "?");
-        this.buttonToggle = new TexturedToggleButton(3, 34, height - 29, "gui.done");
-        this.buttonActiveModifier = PixelWidgets.button(1, guiStartX, height - 54, guiWidth, 20,
+        if (previousList != null) this.bindingList.restoreFrom(previousList);
+        this.buttonLayoutMain = button(0, screenLayout.mainLayoutButton(), I18n.format("gui.layout.main"));
+        this.buttonLayoutNumpad = button(0, screenLayout.numpadLayoutButton(), I18n.format("gui.layout.numpad"));
+        this.buttonLayoutAux = button(0, screenLayout.auxiliaryLayoutButton(), I18n.format("gui.layout.auxiliary"));
+        this.keyboard = createKeyboard();
+        this.buttonReset = button(0, screenLayout.resetButton(), I18n.format("gui.resetBinding"));
+        this.buttonClear = button(0, screenLayout.clearButton(), I18n.format("gui.clearBinding"));
+        this.buttonResetAll = button(0, screenLayout.resetAllButton(), I18n.format("gui.resetAll"));
+        this.buttonHelp = button(2, screenLayout.helpButton(), "?");
+        this.buttonStyle = button(4, screenLayout.styleButton(), I18n.format(style.translationKey()));
+        Rect toggle = screenLayout.screenToggleButton();
+        this.buttonToggle = new TexturedToggleButton(3, toggle.x(), toggle.y(), "gui.done");
+        this.buttonActiveModifier = button(1, screenLayout.modifierButton(),
                 I18n.format("gui.activeModifier") + ": " + activeModifier.toString());
-        int mouseRowY = 58;
-        this.buttonMouseMinus = PixelWidgets.button(0, guiStartX, mouseRowY, 20, 20, "-");
-        this.buttonMouse = PixelWidgets.button(0, guiStartX + 22, mouseRowY, guiWidth - 44, 20, I18n.format("gui.mouse") + ": " + getButtonName(this.mouse));
-        this.buttonMousePlus = PixelWidgets.button(0, guiStartX + guiWidth - 20, mouseRowY, 20, 20, "+");
-
-		this.setSelectedKeybind(this.bindingList.getSelectedKeybind());
+        this.buttonMouseMinus = button(0, screenLayout.mouseMinusButton(), "-");
+        this.buttonMouse = button(0, screenLayout.mouseKey(), I18n.format("gui.mouse") + ": " + getButtonName(this.mouse));
+        this.buttonMousePlus = button(0, screenLayout.mousePlusButton(), "+");
 
 		this.buttonList.add(this.buttonLayoutMain);
 		this.buttonList.add(this.buttonLayoutNumpad);
@@ -120,6 +147,7 @@ public class GuiKeyWizard extends GuiScreen {
 		this.buttonList.add(this.buttonClear);
 		this.buttonList.add(this.buttonResetAll);
 		this.buttonList.add(this.buttonHelp);
+		this.buttonList.add(this.buttonStyle);
 		this.buttonList.add(this.buttonToggle);
 		this.buttonList.add(this.buttonActiveModifier);
 		this.buttonList.add(this.buttonMouse);
@@ -133,10 +161,10 @@ public class GuiKeyWizard extends GuiScreen {
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		this.drawDefaultBackground();
 
-        PixelKeyboardStyle.drawPanel(Gui::drawRect, 4, 4, guiStartX - 10, height - 8);
-        PixelKeyboardStyle.drawPanel(Gui::drawRect, guiStartX - 4, 4, guiWidth + 8, height - 8);
-        drawRect(10, 10, guiStartX - 12, 31, PixelKeyboardStyle.BORDER);
-        drawRect(11, 11, guiStartX - 13, 30, PixelKeyboardStyle.LIST_SELECTED);
+        screenLayout.drawBackground(Gui::drawRect);
+        Rect search = screenLayout.searchBar();
+        drawRect(search.x(), search.y(), search.right(), search.bottom(), PixelKeyboardStyle.BORDER);
+        drawRect(search.x() + 1, search.y() + 1, search.right() - 1, search.bottom() - 1, PixelKeyboardStyle.LIST_SELECTED);
 
 		super.drawScreen(mouseX, mouseY, partialTicks);
 		this.bindingList.drawScreen(mouseX, mouseY, partialTicks);
@@ -166,6 +194,10 @@ public class GuiKeyWizard extends GuiScreen {
 	@Override
 	public void updateScreen() {
 	    super.updateScreen();
+        if (rebuildRequested) {
+            rebuildRequested = false;
+            initGui();
+        }
 	    this.searchBar.updateCursorCounter();
 	    if ( this.buttonReset != null )
 			this.buttonReset.enabled = this.selectedKeybind != null && !this.selectedKeybind.isSetToDefaultValue();
@@ -241,7 +273,13 @@ public class GuiKeyWizard extends GuiScreen {
 	protected void actionPerformed(GuiButton button) {
 
 		if (!this.categoryList.getExtended()) {
-			if (button == this.buttonReset) {
+			if (button == this.buttonStyle) {
+                style = style.next();
+                style.save(Loader.instance().getConfigDir().toPath());
+                rebuildRequested = true;
+                return;
+            }
+            if (button == this.buttonReset) {
 				if (this.selectedKeybind == null) {
 					return;
 				}
@@ -329,10 +367,19 @@ public class GuiKeyWizard extends GuiScreen {
 		}
 	}
 
+    private GuiButton button(int id, Rect bounds, String label) {
+        return PixelWidgets.button(id, bounds.x(), bounds.y(), bounds.width(), bounds.height(), label);
+    }
+
+    private GuiKeyboard createKeyboard() {
+        Rect bounds = screenLayout.keyboard();
+        return KeyboardFactory.makeKeyboard(pages[pageNum], this, bounds.x(), bounds.y(), bounds.width(), bounds.height());
+    }
+
 	/** Switch the visible keyboard layout and refresh the layout buttons. */
 	private void setLayout(int index) {
 		this.pageNum = index;
-		this.keyboard = KeyboardFactory.makeKeyboard(this.pages[this.pageNum], this, this.guiStartX + 6, 86, this.guiWidth - 12, Math.max(24, this.height - 148));
+		this.keyboard = createKeyboard();
 		this.updateLayoutButtons();
 	}
 

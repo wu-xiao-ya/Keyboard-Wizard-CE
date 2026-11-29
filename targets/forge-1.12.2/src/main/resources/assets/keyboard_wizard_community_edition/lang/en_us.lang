@@ -43,3 +43,5 @@ key.categories.keyboard_wizard_ce.ctrl=Modifier: CTRL
 key.categories.keyboard_wizard_ce.alt=Modifier: ALT
 key.categories.keyboard_wizard_ce.shift=Modifier: SHIFT
 key.categories.keyboard_wizard_ce.no_modifier=Modifier: NONE
+gui.keyboard_wizard_ce.style.classic=Layout · Classic
+gui.keyboard_wizard_ce.style.adaptive=Layout · Adaptive

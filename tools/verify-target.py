@@ -14,6 +14,8 @@ CORE_COMPONENTS = (
     "binding/BindingSearchQuery",
     "binding/DynamicBindingCategories",
     "layout/KeyboardLayoutGeometry",
+    "layout/WizardScreenLayout",
+    "layout/InterfaceStyle",
     "layout/PhysicalKey",
     "gui/PixelKeyboardStyle",
     "gui/ScreenToggleSprite",
@@ -101,8 +103,11 @@ def verify_pixel_ui(jar, target):
     screen = jar.read(package + screen_name + ".class")
     keyboard = jar.read(package + keyboard_name + ".class")
     widgets = jar.read(package + "PixelWidgets.class")
-    if b"PixelKeyboardStyle" not in screen or b"drawPanel" not in screen:
-        raise ValueError(f"The active screen does not render pixel panels in {jar.filename}")
+    layout = jar.read(CORE_PREFIX + "layout/WizardScreenLayout.class")
+    if b"WizardScreenLayout" not in screen or b"drawBackground" not in screen or b"drawPanel" not in layout:
+        raise ValueError(f"The active screen does not render the shared layout in {jar.filename}")
+    if not all(marker in screen for marker in (b"InterfaceStyle", b"styleButton", b"translationKey")):
+        raise ValueError(f"The active screen is missing the interface style control in {jar.filename}")
     if b"PixelWidgets" not in screen or b"PixelWidgets" not in keyboard:
         raise ValueError(f"The active screen or keyboard uses legacy widgets in {jar.filename}")
     if b"PixelKeyboardStyle" not in widgets or b"drawKeycap" not in widgets:

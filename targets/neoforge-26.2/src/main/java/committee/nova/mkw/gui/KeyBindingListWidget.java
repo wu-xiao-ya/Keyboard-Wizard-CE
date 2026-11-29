@@ -44,6 +44,18 @@ public class KeyBindingListWidget extends FreeFormListWidget<KeyBindingListWidge
         }
     }
 
+    void restoreSelection(@Nullable KeyMapping selected, double scroll) {
+        this.tick();
+        this.setSelected(null);
+        for (var entry : this.children()) {
+            if (((BindingEntry) entry).keyMapping == selected) {
+                this.setSelected(entry);
+                break;
+            }
+        }
+        this.setScrollAmount(scroll);
+    }
+
     @Nullable
     public KeyMapping getSelectedKeyMapping() {
         if (this.getSelected() == null) {

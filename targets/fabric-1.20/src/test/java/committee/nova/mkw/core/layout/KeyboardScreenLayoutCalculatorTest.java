@@ -1,6 +1,6 @@
 package committee.nova.mkw.core.layout;
 
-import committee.nova.mkw.core.layout.KeyboardScreenLayout.Rect;
+import committee.nova.mkw.core.layout.WizardScreenLayout.Rect;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,20 +18,19 @@ class KeyboardScreenLayoutCalculatorTest {
 
     @Test
     void categoryListUsesNaturalAndAvailableHeight() {
-        assertTrue(KeyboardScreenLayoutCalculator.calculateCategoryListHeight(4, 16, 360, 25) < 320);
-        assertTrue(KeyboardScreenLayoutCalculator.calculateCategoryListHeight(100, 16, 360, 25) <= 320);
+        assertTrue(WizardScreenLayout.calculateCategoryListHeight(4, 16, 360, 25) < 320);
+        assertTrue(WizardScreenLayout.calculateCategoryListHeight(100, 16, 360, 25) <= 320);
     }
 
     private static void assertLayout(int width, int height) {
-        KeyboardScreenLayout layout = KeyboardScreenLayoutCalculator.calculate(
-                width,
-                height,
-                260,
-                180,
-                48,
-                56,
-                56
-        );
+        for (InterfaceStyle style : InterfaceStyle.values()) {
+            assertLayout(style, width, height);
+        }
+    }
+
+    private static void assertLayout(InterfaceStyle style, int width, int height) {
+        WizardScreenLayout layout = WizardScreenLayout.calculate(
+                style, width, height, 260, 180, 56, 72, false);
 
         List<Rect> topControls = List.of(
                 layout.categorySelector(),
@@ -56,6 +55,7 @@ class KeyboardScreenLayoutCalculatorTest {
         assertInside(layout.keyboard(), width, height);
         assertFalse(layout.keyboard().overlaps(layout.bindingList()));
         assertFalse(layout.keyboard().overlaps(layout.resetButton()));
+        assertFalse(layout.helpButton().overlaps(layout.styleButton()));
         assertFalse(layout.helpButton().overlaps(layout.screenToggleButton()));
     }
 

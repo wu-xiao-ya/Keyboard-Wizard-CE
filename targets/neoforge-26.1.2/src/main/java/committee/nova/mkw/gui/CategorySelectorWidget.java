@@ -80,6 +80,15 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
         this.categoryList.visible = this.extended;
     }
 
+    void selectCategory(String category) {
+        for (var entry : this.categoryList.children()) {
+            if (((BindingCategoryListWidget.CategoryEntry) entry).category.equals(category)) {
+                this.categoryList.setSelected(entry);
+                return;
+            }
+        }
+    }
+
     public String getSelectedCategory() {
         if (this.categoryList.getSelected() == null) {
             return KeyBindingUtil.DYNAMIC_CATEGORY_ALL;

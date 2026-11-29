@@ -1,4 +1,6 @@
 {
+  "gui.keyboard_wizard_ce.style.classic": "布局 · 经典",
+  "gui.keyboard_wizard_ce.style.adaptive": "布局 · 自适应",
   "gui.keyboard_wizard_ce.search": "搜索",
   "gui.keyboard_wizard_ce.keycap.left_shift": "左 Shift",
   "gui.keyboard_wizard_ce.keycap.right_shift": "右 Shift",

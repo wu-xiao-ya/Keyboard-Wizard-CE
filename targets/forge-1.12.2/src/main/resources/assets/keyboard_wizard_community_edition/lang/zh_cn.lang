@@ -43,3 +43,5 @@ key.categories.keyboard_wizard_ce.ctrl=修饰键：CTRL
 key.categories.keyboard_wizard_ce.alt=修饰键：ALT
 key.categories.keyboard_wizard_ce.shift=修饰键：SHIFT
 key.categories.keyboard_wizard_ce.no_modifier=修饰键：无
+gui.keyboard_wizard_ce.style.classic=布局 · 经典
+gui.keyboard_wizard_ce.style.adaptive=布局 · 自适应

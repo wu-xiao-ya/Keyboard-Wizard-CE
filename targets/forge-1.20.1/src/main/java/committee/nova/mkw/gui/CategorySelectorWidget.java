@@ -67,6 +67,9 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
                 getHeight(),
                 0,
                 isMouseOver(mouseX, mouseY));
+    }
+
+    void renderDropdown(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         this.categoryList.render(ctx, mouseX, mouseY, delta);
     }
 
@@ -74,6 +77,19 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
     public void tick() {
         this.setMessage(Component.translatable(this.getSelectedCategory()));
         this.categoryList.visible = this.extended;
+    }
+
+    void restoreFrom(CategorySelectorWidget previous) {
+        String selected = previous.getSelectedCategory();
+        for (FreeFormListWidget<BindingCategoryListWidget.CategoryEntry>.Entry entry : categoryList.children()) {
+            if (((BindingCategoryListWidget.CategoryEntry) entry).category.equals(selected)) {
+                categoryList.setSelected(entry);
+                break;
+            }
+        }
+        categoryList.setScrollAmount(previous.categoryList.getScrollAmount());
+        extended = previous.extended;
+        tick();
     }
 
     public String getSelectedCategory() {

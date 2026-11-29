@@ -4,7 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import committee.nova.mkw.core.gui.PixelKeyboardStyle;
 import committee.nova.mkw.core.gui.ScreenToggleSprite;
+import committee.nova.mkw.core.layout.InterfaceStyle;
+import committee.nova.mkw.core.layout.WizardScreenLayout;
+import committee.nova.mkw.core.layout.WizardScreenLayout.Rect;
 import committee.nova.mkw.util.KeyBindingUtil;
+import net.neoforged.fml.loading.FMLPaths;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,9 +25,18 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.List;
+
 public class KeyWizardScreen extends OptionsSubScreen {
     public static final String KEY_FILTER_PREFIX = "#key#";
-    private static final int KEYBOARD_HEIGHT = 180;
+
+    private static final List<Component> HELP_TOOLTIP =
+            List.of(
+                    Component.translatable("gui.keyboard_wizard_ce.help.title"),
+                    Component.translatable("gui.keyboard_wizard_ce.help.select"),
+                    Component.translatable("gui.keyboard_wizard_ce.help.middle_click"),
+                    Component.translatable("gui.keyboard_wizard_ce.help.colors"),
+                    Component.translatable("gui.keyboard_wizard_ce.help.search"));
 
     private static final int[] MOUSE_CODES = {
         GLFW.GLFW_MOUSE_BUTTON_1,
@@ -43,9 +56,8 @@ public class KeyWizardScreen extends OptionsSubScreen {
     private CategorySelectorWidget categorySelector;
     private EditBox searchBar;
     private KeyboardLayout keyboardLayout = KeyboardLayout.MAIN;
-    private float keyboardAnchorX;
-    private float keyboardAnchorY;
-    private float keyboardWidth;
+    private InterfaceStyle interfaceStyle = InterfaceStyle.load(FMLPaths.CONFIGDIR.get());
+    private WizardScreenLayout screenLayout;
     private Button mainLayoutButton;
     private Button numpadLayoutButton;
     private Button auxiliaryLayoutButton;
@@ -59,11 +71,12 @@ public class KeyWizardScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        String previousSearch = this.searchBar == null ? "" : this.searchBar.getValue();
-        int mouseButtonX = this.width - 105;
-        int mouseButtonY = Math.max(30, this.height / 2 - 115);
-        int mouseButtonWidth = 80;
-        int mouseButtonHeight = 20;
+        String search = this.searchBar == null ? "" : this.searchBar.getValue();
+        String category = this.categorySelector == null ? null : this.categorySelector.getSelectedCategory();
+        KeyMapping selected = this.bindingList == null ? null : this.bindingList.getSelectedKeyMapping();
+        double scroll = this.bindingList == null ? 0 : this.bindingList.scrollAmount();
+        boolean expanded = this.categorySelector != null && this.categorySelector.extended;
+        double categoryScroll = this.categorySelector == null ? 0 : this.categorySelector.getCategoryList().scrollAmount();
 
         int maxBindingNameWidth = 0;
         if (this.minecraft == null) return;
@@ -73,186 +86,84 @@ public class KeyWizardScreen extends OptionsSubScreen {
         }
 
         int maxCategoryWidth = 0;
-        for (String s : KeyBindingUtil.getCategories()) {
+        for (String s : KeyBindingUtil.getCategoriesWithDynamics()) {
             int w = this.font.width(Component.translatable(s));
             if (w > maxCategoryWidth) maxCategoryWidth = w;
         }
+        int maxTabWidth = 0;
+        for (KeyboardLayout tab : KeyboardLayout.values()) {
+            maxTabWidth = Math.max(maxTabWidth, this.font.width(tab.getDisplayName()));
+        }
+        int maxStyleWidth = 0;
+        for (InterfaceStyle style : InterfaceStyle.values()) {
+            maxStyleWidth = Math.max(maxStyleWidth, this.font.width(Component.translatable(style.translationKey())));
+        }
+        this.screenLayout = WizardScreenLayout.calculate(this.interfaceStyle, this.width, this.height,
+                maxBindingNameWidth, maxCategoryWidth, maxTabWidth, maxStyleWidth, false);
 
-        int bindingListWidth = Math.min(Math.max(90, maxBindingNameWidth + 20), this.width / 3);
-        this.bindingList =
-                new KeyBindingListWidget(
-                        this,
-                        10,
-                        10,
-                        bindingListWidth,
-                        this.height - 40,
-                        this.font.lineHeight * 3 + 10);
-        this.keyboardAnchorX = bindingListWidth + 15;
-        this.keyboardAnchorY = Math.max(55, this.height / 2.0F - KEYBOARD_HEIGHT / 2.0F);
-        this.keyboardWidth = this.width - this.keyboardAnchorX;
-        this.keyboard =
-                KeyboardWidgetBuilder.keyboard(
-                        this,
-                        this.keyboardLayout,
-                        this.keyboardAnchorX,
-                        this.keyboardAnchorY,
-                        this.keyboardWidth,
-                        Math.max(
-                                50,
-                                Math.min(
-                                        KEYBOARD_HEIGHT, this.height - this.keyboardAnchorY - 29)));
-        int categorySelectorX = bindingListWidth + 15;
-        int categorySelectorY = 5;
-        int categorySelectorWidth =
-                Math.min(
-                        maxCategoryWidth + 20,
-                        Math.max(24, (this.width - categorySelectorX - 12) / 3));
-        int layoutButtonWidth =
-                Math.max(
-                        16,
-                        Math.min(
-                                74,
-                                (this.width - categorySelectorX - categorySelectorWidth - 24) / 3));
-        int layoutButtonGap = 4;
-        int layoutButtonX = categorySelectorX + categorySelectorWidth + 8;
-
-        this.categorySelector =
-                new CategorySelectorWidget(
-                        this, categorySelectorX, categorySelectorY, categorySelectorWidth, 20);
-        this.mainLayoutButton =
-                createLayoutButton(KeyboardLayout.MAIN, layoutButtonX, categorySelectorY);
-        this.numpadLayoutButton =
-                createLayoutButton(
-                        KeyboardLayout.NUMPAD,
-                        layoutButtonX + layoutButtonWidth + layoutButtonGap,
-                        categorySelectorY);
-        this.auxiliaryLayoutButton =
-                createLayoutButton(
-                        KeyboardLayout.AUXILIARY,
-                        layoutButtonX + (layoutButtonWidth + layoutButtonGap) * 2,
-                        categorySelectorY);
+        Rect list = this.screenLayout.bindingList();
+        this.bindingList = new KeyBindingListWidget(this, list.y(), list.x(), list.width(), list.height(),
+                this.font.lineHeight * 3 + 10);
+        this.keyboard = createKeyboard();
+        Rect selector = this.screenLayout.categorySelector();
+        this.categorySelector = new CategorySelectorWidget(this, selector.x(), selector.y(), selector.width(), selector.height());
+        this.mainLayoutButton = createLayoutButton(KeyboardLayout.MAIN, this.screenLayout.mainLayoutButton());
+        this.numpadLayoutButton = createLayoutButton(KeyboardLayout.NUMPAD, this.screenLayout.numpadLayoutButton());
+        this.auxiliaryLayoutButton = createLayoutButton(KeyboardLayout.AUXILIARY, this.screenLayout.auxiliaryLayoutButton());
         updateLayoutButtons();
 
-        Button screenToggleButton =
-                createScreenToggleButton(
-                        this.width - 22,
-                        this.height - 22,
-                        btn ->
-                                this.minecraft.setScreenAndShow(
-                                        new ControlsScreen(this.lastScreen, this.options)));
-        this.searchBar =
-                new PixelWidgets.PixelSearch(
-                        this.font, 10, this.height - 20, bindingListWidth, 14, Component.empty());
-        this.searchBar.setMaxLength(256);
-        this.searchBar.setValue(previousSearch);
-        this.mouseButton =
-                KeyboardWidgetBuilder.singleKeyKeyboard(
-                        this,
-                        mouseButtonX,
-                        mouseButtonY,
-                        mouseButtonWidth,
-                        mouseButtonHeight,
-                        MOUSE_CODES[mouseCodeIndex],
-                        InputConstants.Type.MOUSE);
+        Rect toggle = this.screenLayout.screenToggleButton();
+        Button screenToggleButton = createScreenToggleButton(toggle.x(), toggle.y(),
+                b -> this.minecraft.setScreenAndShow(new ControlsScreen(this.lastScreen, this.options)));
+        screenToggleButton.setRectangle(toggle.width(), toggle.height(), toggle.x(), toggle.y());
+        Rect help = this.screenLayout.helpButton();
+        Button helpButton = new HelpButton(help.x(), help.y());
+        helpButton.setRectangle(help.width(), help.height(), help.x(), help.y());
+        Button styleButton = button(this.screenLayout.styleButton(), Component.translatable(this.interfaceStyle.translationKey()), b -> {
+            this.interfaceStyle = this.interfaceStyle.next();
+            this.interfaceStyle.save(FMLPaths.CONFIGDIR.get());
+            this.rebuildWidgets();
+        });
+        Rect searchBounds = this.screenLayout.searchBar();
+        this.searchBar = new PixelWidgets.PixelSearch(this.font, searchBounds.x() + 3, searchBounds.y() + 3,
+                Math.max(1, searchBounds.width() - 6), searchBounds.height() - 6, Component.translatable("gui.keyboard_wizard_ce.search"));
+        this.setSearchText(search);
+        this.mouseButton = createMouseButton();
+        Button mousePlus = button(this.screenLayout.mousePlusButton(), Component.literal("+"), b -> cycleMouseButton(1));
+        Button mouseMinus = button(this.screenLayout.mouseMinusButton(), Component.literal("-"), b -> cycleMouseButton(-1));
 
-        Button mousePlus =
-                PixelWidgets.button(
-                        (int) this.mouseButton.getAnchorX() + 83,
-                        (int) this.mouseButton.getAnchorY(),
-                        25,
-                        20,
-                        Component.literal("+"),
-                        b -> {
-                            this.mouseCodeIndex++;
-                            if (this.mouseCodeIndex >= this.MOUSE_CODES.length)
-                                this.mouseCodeIndex = 0;
-                            this.removeWidget(this.mouseButton);
-                            this.mouseButton =
-                                    KeyboardWidgetBuilder.singleKeyKeyboard(
-                                            this,
-                                            mouseButtonX,
-                                            mouseButtonY,
-                                            mouseButtonWidth,
-                                            mouseButtonHeight,
-                                            MOUSE_CODES[mouseCodeIndex],
-                                            InputConstants.Type.MOUSE);
-                            this.addRenderableWidget(this.mouseButton);
-                        });
+        Button resetBinding = button(this.screenLayout.resetButton(), Component.translatable("controls.reset"),
+            b -> {
+                KeyMapping selectedBinding = this.getSelectedKeyMapping();
+                if (selectedBinding == null) return;
+                KeyBindingUtil.resetToDefault(selectedBinding);
+                KeyBindingUtil.refreshMappings();
+            });
 
-        Button mouseMinus =
-                PixelWidgets.button(
-                        (int) this.mouseButton.getAnchorX() - 26,
-                        (int) this.mouseButton.getAnchorY(),
-                        25,
-                        20,
-                        Component.literal("-"),
-                        b -> {
-                            this.mouseCodeIndex--;
-                            if (this.mouseCodeIndex < 0)
-                                this.mouseCodeIndex = this.MOUSE_CODES.length - 1;
-                            this.removeWidget(this.mouseButton);
-                            this.mouseButton =
-                                    KeyboardWidgetBuilder.singleKeyKeyboard(
-                                            this,
-                                            mouseButtonX,
-                                            mouseButtonY,
-                                            mouseButtonWidth,
-                                            mouseButtonHeight,
-                                            MOUSE_CODES[mouseCodeIndex],
-                                            InputConstants.Type.MOUSE);
-                            this.addRenderableWidget(this.mouseButton);
-                        });
+        Button clearBinding = button(this.screenLayout.clearButton(), Component.translatable("gui.clear"),
+            b -> {
+                KeyMapping selectedBinding = this.getSelectedKeyMapping();
+                if (selectedBinding == null) return;
+                KeyBindingUtil.setModifierAndKey(
+                        selectedBinding, KeyModifier.NONE, InputConstants.UNKNOWN);
+                KeyBindingUtil.refreshMappings();
+            });
 
-        Button resetBinding =
-                PixelWidgets.button(
-                        bindingListWidth + 15,
-                        this.height - 23,
-                        50,
-                        20,
-                        Component.translatable("controls.reset"),
-                        b -> {
-                            KeyMapping selectedBinding = this.getSelectedKeyMapping();
-                            if (selectedBinding == null) return;
-                            KeyBindingUtil.resetToDefault(selectedBinding);
-                            KeyBindingUtil.refreshMappings();
-                        });
-
-        Button clearBinding =
-                PixelWidgets.button(
-                        bindingListWidth + 66,
-                        this.height - 23,
-                        50,
-                        20,
-                        Component.translatable("gui.clear"),
-                        b -> {
-                            KeyMapping selectedBinding = this.getSelectedKeyMapping();
-                            if (selectedBinding == null) return;
-                            KeyBindingUtil.setModifierAndKey(
-                                    selectedBinding, KeyModifier.NONE, InputConstants.UNKNOWN);
-                            KeyBindingUtil.refreshMappings();
-                        });
-
-        Button resetAll =
-                PixelWidgets.button(
-                        bindingListWidth + 117,
-                        this.height - 23,
-                        70,
-                        20,
-                        Component.translatable("controls.resetAll"),
-                        b -> {
-                            final Screen current = this.minecraft.gui.screen();
-                            this.minecraft.setScreenAndShow(
-                                    new ResetAllConfirmScreen(
-                                            confirm -> {
-                                                if (confirm) {
-                                                    for (KeyMapping k :
-                                                            KeyBindingUtil.getAllBindings())
-                                                        KeyBindingUtil.resetToDefault(k);
-                                                    KeyBindingUtil.refreshMappings();
-                                                }
-                                                this.minecraft.setScreenAndShow(current);
-                                            }));
-                        });
+        Button resetAll = button(this.screenLayout.resetAllButton(), Component.translatable("controls.resetAll"),
+            b -> {
+                final Screen current = this.minecraft.gui.screen();
+                this.minecraft.setScreenAndShow(
+                        new ResetAllConfirmScreen(
+                                confirm -> {
+                                    if (confirm) {
+                                        for (KeyMapping k :
+                                                KeyBindingUtil.getAllBindings())
+                                            KeyBindingUtil.resetToDefault(k);
+                                        KeyBindingUtil.refreshMappings();
+                                    }
+                                    this.minecraft.setScreenAndShow(current);
+                                }));
+            });
 
         this.addRenderableWidget(this.bindingList);
         this.addRenderableWidget(this.keyboard);
@@ -261,7 +172,9 @@ public class KeyWizardScreen extends OptionsSubScreen {
         this.addRenderableWidget(this.mainLayoutButton);
         this.addRenderableWidget(this.numpadLayoutButton);
         this.addRenderableWidget(this.auxiliaryLayoutButton);
+        this.addRenderableWidget(helpButton);
         this.addRenderableWidget(screenToggleButton);
+        this.addRenderableWidget(styleButton);
         this.addRenderableWidget(this.searchBar);
         this.addRenderableWidget(this.mouseButton);
         this.addRenderableWidget(mousePlus);
@@ -269,12 +182,20 @@ public class KeyWizardScreen extends OptionsSubScreen {
         this.addRenderableWidget(resetBinding);
         this.addRenderableWidget(clearBinding);
         this.addRenderableWidget(resetAll);
+
+        if (category != null) {
+            this.categorySelector.selectCategory(category);
+            this.categorySelector.extended = expanded;
+            this.categorySelector.tick();
+            this.categorySelector.getCategoryList().setScrollAmount(categoryScroll);
+            this.bindingList.restoreSelection(selected, scroll);
+        }
     }
 
     @Override
     public void extractBackground(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        PixelKeyboardStyle.drawPanel(PixelWidgets.painter(graphics), 0, 0, this.width, this.height);
+        this.screenLayout.drawBackground(PixelWidgets.painter(graphics));
     }
 
     @Override
@@ -284,39 +205,42 @@ public class KeyWizardScreen extends OptionsSubScreen {
         return new TextureButton(x, y, onPress);
     }
 
-    private Button createLayoutButton(KeyboardLayout layout, int x, int y) {
-        return PixelWidgets.button(
-                x,
-                y,
-                Math.max(
-                        16,
-                        Math.min(
-                                74,
-                                (this.width
-                                                - this.categorySelector.getWidth()
-                                                - this.bindingList.getRowWidth()
-                                                - 39)
-                                        / 3)),
-                20,
-                layout.getDisplayName(),
-                b -> setKeyboardLayout(layout));
+    @Override
+    protected void repositionElements() {
+        this.rebuildWidgets();
+    }
+
+    private static Button button(Rect rect, Component label, Button.OnPress onPress) {
+        return PixelWidgets.button(rect.x(), rect.y(), rect.width(), rect.height(), label, onPress);
+    }
+
+    private Button createLayoutButton(KeyboardLayout layout, Rect rect) {
+        return button(rect, layout.getDisplayName(), b -> setKeyboardLayout(layout));
+    }
+
+    private KeyboardWidget createKeyboard() {
+        Rect bounds = this.screenLayout.keyboard();
+        return KeyboardWidgetBuilder.keyboard(this, this.keyboardLayout, bounds.x(), bounds.y(), bounds.width(), bounds.height());
+    }
+
+    private KeyboardWidget createMouseButton() {
+        Rect bounds = this.screenLayout.mouseKey();
+        return KeyboardWidgetBuilder.singleKeyKeyboard(this, bounds.x(), bounds.y(), bounds.width(), bounds.height(),
+                MOUSE_CODES[this.mouseCodeIndex], InputConstants.Type.MOUSE);
+    }
+
+    private void cycleMouseButton(int direction) {
+        this.mouseCodeIndex = Math.floorMod(this.mouseCodeIndex + direction, MOUSE_CODES.length);
+        this.removeWidget(this.mouseButton);
+        this.mouseButton = createMouseButton();
+        this.addRenderableWidget(this.mouseButton);
     }
 
     private void setKeyboardLayout(KeyboardLayout layout) {
         if (this.keyboardLayout == layout) return;
         this.keyboardLayout = layout;
         this.removeWidget(this.keyboard);
-        this.keyboard =
-                KeyboardWidgetBuilder.keyboard(
-                        this,
-                        this.keyboardLayout,
-                        this.keyboardAnchorX,
-                        this.keyboardAnchorY,
-                        this.keyboardWidth,
-                        Math.max(
-                                50,
-                                Math.min(
-                                        KEYBOARD_HEIGHT, this.height - this.keyboardAnchorY - 29)));
+        this.keyboard = createKeyboard();
         this.addRenderableWidget(this.keyboard);
         updateLayoutButtons();
     }
@@ -357,7 +281,7 @@ public class KeyWizardScreen extends OptionsSubScreen {
     }
 
     public void setSearchText(String s) {
-        this.searchBar.setMaxLength(256);
+        this.searchBar.setMaxLength(Math.max(256, s.length()));
         this.searchBar.setValue(s);
     }
 
@@ -390,6 +314,33 @@ public class KeyWizardScreen extends OptionsSubScreen {
                     isHoveredOrFocused());
             PixelKeyboardStyle.drawKeyboardIcon(
                     PixelWidgets.painter(graphics), getX(), getY(), getWidth(), getHeight());
+        }
+    }
+
+    private static class HelpButton extends Button {
+        private HelpButton(int x, int y) {
+            super(x, y, 20, 20, Component.literal("?"), button -> {}, DEFAULT_NARRATION);
+        }
+
+        @Override
+        protected void extractContents(
+                GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            PixelWidgets.key(
+                    graphics,
+                    getMessage().getString(),
+                    getX(),
+                    getY(),
+                    getWidth(),
+                    getHeight(),
+                    0,
+                    isHoveredOrFocused());
+            if (this.isHoveredOrFocused()) {
+                graphics.setTooltipForNextFrame(
+                        Minecraft.getInstance().font,
+                        HELP_TOOLTIP.stream().map(Component::getVisualOrderText).toList(),
+                        mouseX,
+                        mouseY);
+            }
         }
     }
 }
