@@ -19,7 +19,7 @@ public abstract class MixinControlsOptionsScreen extends GameOptionsScreen {
         super(parent, gameOptions, title);
     }
 
-    @Inject(at = @At("TAIL"), method = "addOptions")
+    @Inject(at = @At("TAIL"), method = "init")
     private void addScreenToggleButton(CallbackInfo info) {
         ModernKeyWizard.LOGGER.debug("Controls screen injector mixin loaded!");
         ButtonWidget screenToggleButton = KeyWizardScreen.createScreenToggleButton(this.width - 22, this.height - 22, (btn) -> {
