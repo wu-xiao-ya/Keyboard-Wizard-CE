@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2 - 2026-11-30
+
+- Added a saved choice between classic and adaptive screen layouts on all 33 targets.
+- Restored an opaque wizard background and improved binding list rendering and compact function key labels.
+- Fixed keyboard hit testing on modern clients and the controls-screen entry on Fabric 1.20.5, 1.20.6 and 26.3.
+- Corrected the runtime version reported by Forge 1.12.2.
+
 ## 1.1.1 - 2026-11-17
 
 - Applied the silver pixel interface to the remaining 29 Fabric, Forge and NeoForge targets.

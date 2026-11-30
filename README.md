@@ -19,7 +19,7 @@ Fabric 覆盖 Minecraft Java 版 1.20 至 26.3 的 24 个正式版本。1.20 至
 
 ## 安装和升级
 
-从 [GitHub Releases](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/releases) 下载与 Minecraft 版本和加载器对应的模组 JAR。升级到 1.1.1 时，先移除旧的 Keyboard Wizard CE JAR，再把新版放入 `mods` 文件夹。
+从 [GitHub Releases](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/releases) 下载与 Minecraft 版本和加载器对应的模组 JAR。升级到 1.1.2 时，先移除旧的 Keyboard Wizard CE JAR，再把新版放入 `mods` 文件夹。
 
 1.1.1 的模组 ID 为 `keyboard_wizard_community_edition`。现有按键配置继续使用原有的键名。自定义资源包需要把该模组的资源移到 `assets/keyboard_wizard_community_edition/`。
 

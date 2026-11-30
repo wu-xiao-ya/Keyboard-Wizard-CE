@@ -80,6 +80,11 @@ def verify_metadata(jar, metadata, minecraft_version, mod_version):
         mod, = json.loads(descriptor)
         mod_id = mod["modid"]
         minecraft = mod["mcversion"]
+        entrypoint = jar.read("mrnerdy42/keywizard/KeyWizard.class")
+        expected_version = mod_version.encode("utf-8")
+        constant = b"\x01" + struct.pack(">H", len(expected_version)) + expected_version
+        if constant not in entrypoint:
+            raise ValueError(f"Missing Forge runtime version {mod_version} in {jar.filename}")
     else:
         data = tomllib.loads(descriptor)
         mod, = data["mods"]

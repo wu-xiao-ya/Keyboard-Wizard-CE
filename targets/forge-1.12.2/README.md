@@ -4,7 +4,7 @@ Community Edition / unofficial port of Keyboard Wizard for Minecraft 1.12.2 on F
 
 - Branch: `ce/forge-1.12.2`
 - Mod id: `keyboard_wizard_community_edition`
-- CE version: `1.1.0`
+- CE version: `1.1.2`
 - Target: Minecraft `1.12.2` + Forge `14.23.5.2847`
 - Current author: WuXiaoYa
 - Original authors: MrNerdy42, Tapio
