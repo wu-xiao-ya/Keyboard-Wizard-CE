@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2 - 2026-11-30
+
+- Added Classic and Adaptive screen layouts on all 33 targets. The Layout button switches between them and saves the choice.
+- Restored the opaque wizard background so the game world stays hidden behind the keyboard and binding list.
+- Fixed the Controls screen entry on Fabric 1.20.5, 1.20.6 and 26.3.
+- Corrected the version displayed by Forge 1.12.2.
+
 ## 1.1.1 - 2026-11-18
 
 - Applied the silver pixel interface to the remaining 29 Fabric, Forge and NeoForge targets.
