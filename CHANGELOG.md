@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - Minecraft 26.4 support - 2026-12-13
+
+- Added Minecraft 26.4 builds for Fabric and NeoForge. Both require Java 25 and support Classic and Adaptive layouts.
+- Expanded the build matrix to 35 targets across Fabric (25), Forge (4), and NeoForge (6).
+
 ## 1.1.2 - 2026-11-30
 
 - Added Classic and Adaptive screen layouts on all 33 targets. The Layout button switches between them and saves the choice.

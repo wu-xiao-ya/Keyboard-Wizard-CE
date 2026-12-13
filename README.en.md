@@ -8,17 +8,17 @@ Keyboard Wizard CE is a community-maintained edition of Modern KeyWizard and Key
 
 ## Supported Minecraft versions
 
-Version 1.1.2 ships 33 builds across Fabric, Forge, and NeoForge. Fabric covers 24 official releases from 1.20 through 26.3.
+Version 1.1.2 ships 35 builds across 25 Fabric targets, 4 Forge targets, and 6 NeoForge targets. Fabric covers every official release from 1.20 through 26.4.
 
 | Loader | Minecraft versions | Java |
 | --- | --- | --- |
 | Fabric | 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4 | 17 |
 | Fabric | 1.20.5, 1.20.6, 1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11 | 21 |
-| Fabric | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
+| Fabric | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | 25 |
 | Forge | 1.12.2, 1.16.5 | 8 |
 | Forge | 1.18.2, 1.20.1 | 17 |
 | NeoForge | 1.21.1, 1.21.4 | 21 |
-| NeoForge | 26.1.2, 26.2, 26.3 | 25 |
+| NeoForge | 26.1.2, 26.2, 26.3, 26.4 | 25 |
 
 ## Installation and upgrade
 
@@ -36,11 +36,11 @@ The release also includes a matching `-sources.jar` for each build and a `SHA256
 - View the main keyboard, numpad, and auxiliary key layouts.
 - Filter bindings by mod or category, search by binding name, or look up bindings by physical key.
 - Inspect each binding's name, assigned key, and owning mod or category in the side panel.
-- All 33 builds use the silver-gray pixel theme and its keyboard icons.
+- All 35 builds use the silver-gray pixel theme and its keyboard icons.
 
 ## Source and history
 
-Current development takes place on `codex/shared-core`, where all 33 targets build from the same shared code. See the [build workflow](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/blob/codex/shared-core/.github/workflows/shared-core.yml) for the target matrix.
+Current development takes place on `codex/shared-core`, where all 35 targets build from the same shared code. See the [build workflow](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/blob/codex/shared-core/.github/workflows/shared-core.yml) for the target matrix.
 
 Earlier builds were maintained on version-specific branches. The old Fabric 1.16.5 and 1.18.2 branches were never released. The [historical changelog](CHANGELOG.md) records the earlier branch builds, including the Fabric 26.3 snapshot builds.
 

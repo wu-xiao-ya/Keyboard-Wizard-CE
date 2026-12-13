@@ -8,17 +8,17 @@
 
 ## 支持的 Minecraft 版本
 
-v1.1.2 共提供 33 个构建目标，覆盖 Fabric、Forge 和 NeoForge。其中 Fabric 支持从 1.20 到 26.3 的 24 个正式版本。
+v1.1.2 共提供 35 个构建目标，其中 Fabric 25 个、Forge 4 个、NeoForge 6 个。Fabric 支持从 1.20 到 26.4 的全部正式版本。
 
 | 加载器 | Minecraft 版本 | Java |
 | --- | --- | --- |
 | Fabric | 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4 | 17 |
 | Fabric | 1.20.5, 1.20.6, 1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11 | 21 |
-| Fabric | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
+| Fabric | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | 25 |
 | Forge | 1.12.2, 1.16.5 | 8 |
 | Forge | 1.18.2, 1.20.1 | 17 |
 | NeoForge | 1.21.1, 1.21.4 | 21 |
-| NeoForge | 26.1.2, 26.2, 26.3 | 25 |
+| NeoForge | 26.1.2, 26.2, 26.3, 26.4 | 25 |
 
 ## 安装和升级
 
@@ -36,11 +36,11 @@ v1.1.2 共提供 33 个构建目标，覆盖 Fabric、Forge 和 NeoForge。其�
 - 查看主键盘、数字小键盘和辅助按键布局。
 - 按模组或类别筛选，按绑定名称搜索，或按物理按键反查绑定。
 - 在侧栏查看绑定名称、已分配的按键及其所属模组或类别。
-- 全部 33 个构建目标使用银灰像素主题和配套键盘图标。
+- 全部 35 个构建目标使用银灰像素主题和配套键盘图标。
 
 ## 源码和开发历史
 
-当前开发集中在 `codex/shared-core` 分支，33 个目标基于同一份共享代码构建。完整的目标矩阵见[构建工作流](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/blob/codex/shared-core/.github/workflows/shared-core.yml)。
+当前开发集中在 `codex/shared-core` 分支，35 个目标基于同一份共享代码构建。完整的目标矩阵见[构建工作流](https://github.com/wu-xiao-ya/Keyboard-Wizard-CE/blob/codex/shared-core/.github/workflows/shared-core.yml)。
 
 早期构建按 Minecraft 版本分别维护。旧的 Fabric 1.16.5 和 1.18.2 分支从未发布。[历史更新记录](CHANGELOG.md)收录了早期分支构建，包括 Fabric 26.3 的快照版构建。
 
