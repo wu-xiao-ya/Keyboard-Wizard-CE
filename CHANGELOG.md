@@ -2,7 +2,8 @@
 
 ## 1.1.2 - 2026-11-30
 
-- Added a saved choice between classic and adaptive screen layouts on all 33 targets.
+- Added Fabric and NeoForge builds for Minecraft 26.4 with the updated screen and widget rendering API.
+- Added a saved choice between classic and adaptive screen layouts on all 35 targets.
 - Restored an opaque wizard background and improved binding list rendering and compact function key labels.
 - Fixed keyboard hit testing on modern clients and the controls-screen entry on Fabric 1.20.5, 1.20.6 and 26.3.
 - Corrected the runtime version reported by Forge 1.12.2.

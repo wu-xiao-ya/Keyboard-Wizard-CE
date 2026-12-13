@@ -102,6 +102,9 @@ jobs:
           - target: fabric-26.3
             java: '25'
             tasks: build releaseBundle
+          - target: fabric-26.4
+            java: '25'
+            tasks: build releaseBundle
           - target: neoforge-1.21.1
             java: '21'
             tasks: assemble releaseBundle
@@ -115,6 +118,9 @@ jobs:
             java: '25'
             tasks: assemble releaseBundle
           - target: neoforge-26.3
+            java: '25'
+            tasks: assemble releaseBundle
+          - target: neoforge-26.4
             java: '25'
             tasks: assemble releaseBundle
           - target: forge-1.18.2
