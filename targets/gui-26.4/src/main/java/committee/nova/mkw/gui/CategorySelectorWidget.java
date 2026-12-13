@@ -31,7 +31,7 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
             listHeight = this.keyWizardScreen.height - this.getY() - this.height - 10;
         }
         this.categoryList = new BindingCategoryListWidget(minecraft, this.getY() + this.height, this.getX(), this.width, listHeight, listItemHeight);
-        this.categoryList.visible = this.extended;
+        this.categoryList.setVisible(this.extended);
         this.tick();
     }
 
@@ -63,7 +63,7 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
 
     private void setExtended(boolean extended) {
         this.extended = extended;
-        this.categoryList.visible = extended;
+        this.categoryList.setVisible(extended);
     }
 
     List<Component> tooltipLines() {
@@ -85,7 +85,7 @@ public class CategorySelectorWidget extends AbstractButton implements TickableEl
     @Override
     public void tick() {
         this.setMessage(Component.translatable(this.getSelectedCategory()));
-        this.categoryList.visible = this.extended;
+        this.categoryList.setVisible(this.extended);
     }
 
     public String getSelectedCategory() {
